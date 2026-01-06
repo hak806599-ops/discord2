@@ -13,11 +13,17 @@ import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import { MongoClient } from 'mongodb';
 import { Client, GatewayIntentBits } from 'discord.js';
+import helmet from 'helmet';
 
 // Auto-reply system
 import AutoReplyService from './src/autoReply/service.js';
 import AutoReplyModel from './src/autoReply/model.js';
 import AutoReplyHandler from './src/autoReply/handler.js';
+
+// Security modules
+import CaptchaService from './src/security/captcha.js';
+import SecurityMiddleware from './src/security/middleware.js';
+import SecurityUtils from './src/security/utils.js';
 
 dotenv.config();
 
@@ -52,11 +58,23 @@ const connectMongoDB = async () => {
 };
 
 // Middleware
+app.use(helmet()); // Security headers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  credentials: true
+}));
 app.use(express.static(path.join(__dirname, 'src')));
 app.use(express.static(__dirname));
+
+// Apply security middleware
+app.use(SecurityMiddleware.securityHeaders.bind(SecurityMiddleware));
+app.use(SecurityMiddleware.sanitizeInput.bind(SecurityMiddleware));
+app.use(SecurityMiddleware.rateLimit({ 
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 100 
+}));
 
 // Session middleware with MongoDB store (if available)
 const configureSessionMiddleware = async () => {
@@ -331,6 +349,79 @@ app.get('/auth/discord/callback', async (req, res) => {
 app.get('/auth/logout', (req, res) => {
   req.session.destroy();
   res.redirect('/');
+});
+
+// ============================================
+// CAPTCHA ROUTES
+// ============================================
+
+app.post('/api/captcha/generate', SecurityMiddleware.rateLimit({ 
+  windowMs: 60 * 1000, // 1 minute
+  limit: 5 // Max 5 captchas per minute
+}), (req, res) => {
+  try {
+    const challenge = CaptchaService.generateChallenge();
+    res.json({
+      success: true,
+      captchaId: challenge.id,
+      message: 'CAPTCHA generated. Check your console for testing (in production, use image rendering).'
+    });
+  } catch (error) {
+    console.error('Error generating CAPTCHA:', error);
+    res.status(500).json({ error: 'Failed to generate CAPTCHA' });
+  }
+});
+
+app.post('/api/captcha/verify', SecurityMiddleware.rateLimit({ 
+  windowMs: 60 * 1000,
+  limit: 20 // Max 20 verification attempts per minute
+}), (req, res) => {
+  try {
+    const { captchaId, code } = req.body;
+
+    if (!captchaId || !code) {
+      return res.status(400).json({ error: 'Missing captchaId or code' });
+    }
+
+    const result = CaptchaService.verifyCaptcha(captchaId, code);
+
+    if (result.valid) {
+      res.json({
+        success: true,
+        verified: true,
+        message: 'CAPTCHA verified successfully'
+      });
+    } else {
+      res.status(400).json({
+        success: false,
+        verified: false,
+        reason: result.reason,
+        attemptsRemaining: result.attemptsRemaining
+      });
+    }
+  } catch (error) {
+    console.error('Error verifying CAPTCHA:', error);
+    res.status(500).json({ error: 'CAPTCHA verification failed' });
+  }
+});
+
+app.get('/api/captcha/status/:id', (req, res) => {
+  try {
+    const status = CaptchaService.getChallengeStatus(req.params.id);
+    if (!status) {
+      return res.status(404).json({ error: 'CAPTCHA not found' });
+    }
+    res.json(status);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to get CAPTCHA status' });
+  }
+});
+
+app.get('/api/security/stats', requireAuth, (req, res) => {
+  res.json({
+    captcha: CaptchaService.getStats(),
+    security: SecurityMiddleware.getStats()
+  });
 });
 
 // ============================================

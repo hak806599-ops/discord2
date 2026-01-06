@@ -1,11 +1,53 @@
-/* ================================
-   SHOPBOT - DARK CYAN MODERN THEME
-   ================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap');
+
+:root {
+  /* Dark Theme by Default for Gaming/Discord Vibe */
+  --background: 240 10% 4%;
+  --foreground: 0 0% 98%;
+
+  --card: 240 10% 6%;
+  --card-foreground: 0 0% 98%;
+
+  --popover: 240 10% 6%;
+  --popover-foreground: 0 0% 98%;
+
+  --primary: 235 86% 65%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 260 50% 15%;
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 240 5% 15%;
+  --muted-foreground: 240 5% 65%;
+
+  --accent: 235 86% 65%;
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 240 5% 15%;
+  --input: 240 5% 15%;
+  --ring: 235 86% 65%;
+
+  --chart-1: 220 70% 50%;
+  --chart-2: 160 60% 45%;
+  --chart-3: 30 80% 55%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 340 75% 55%;
+
+  --radius: 0.5rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  border-color: hsl(var(--border));
 }
 
 html {
@@ -13,9 +55,9 @@ html {
 }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #0a0e27 0%, #0d1b3d 40%, #0a1628 100%);
-  color: #e0e6ff;
+  font-family: 'Inter', sans-serif;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -23,19 +65,8 @@ body {
   overflow-x: hidden;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    radial-gradient(circle at 10% 50%, rgba(0, 200, 255, 0.15) 0%, transparent 50%),
-    radial-gradient(circle at 90% 10%, rgba(0, 255, 200, 0.1) 0%, transparent 40%);
-  pointer-events: none;
-  z-index: 0;
-  z-index: 0;
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', sans-serif;
 }
 
 /* Scrollbar */
@@ -49,15 +80,25 @@ body::before {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #5C4DFF 0%, #7B68EE 50%, #9D87FF 100%);
+  background: hsl(var(--primary));
   border-radius: 10px;
-  border: 3px solid rgba(14, 15, 20, 0.5);
-  box-shadow: inset 0 0 10px rgba(92, 77, 255, 0.2);
+  border: 3px solid hsl(var(--background));
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #7B68EE 0%, #9D87FF 50%, #B5A6FF 100%);
-  box-shadow: inset 0 0 15px rgba(92, 77, 255, 0.4);
+  background: hsl(var(--primary) / 0.8);
+}
+
+/* Utility Classes */
+.text-glow {
+  text-shadow: 0 0 20px hsl(var(--primary) / 0.5);
+}
+
+.bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 /* ================================
@@ -71,15 +112,14 @@ body::before {
   right: 0;
   height: 72px;
   padding: 0 40px;
-  background: linear-gradient(180deg, rgba(15, 16, 25, 0.7) 0%, rgba(10, 11, 20, 0.8) 100%);
-  border-bottom: 2px solid rgba(92, 77, 255, 0.2);
+  background: hsl(var(--background) / 0.8);
+  border-bottom: 1px solid hsl(var(--border));
   display: flex;
   align-items: center;
   justify-content: space-between;
   z-index: 1000;
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .navbar-logo {
@@ -97,28 +137,27 @@ body::before {
 .navbar-logo-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #5C4DFF 0%, #7B68EE 100%);
-  border-radius: 12px;
+  background: hsl(var(--primary));
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  color: white;
+  color: hsl(var(--primary-foreground));
   font-size: 20px;
-  box-shadow: 0 8px 24px rgba(92, 77, 255, 0.3);
   transition: all 0.3s ease;
 }
 
 .navbar-logo:hover .navbar-logo-icon {
-  box-shadow: 0 12px 32px rgba(92, 77, 255, 0.5);
   transform: translateY(-2px);
 }
 
 .navbar-logo-text {
   font-size: 20px;
   font-weight: 700;
-  color: #E6E8EE;
+  color: hsl(var(--foreground));
   letter-spacing: -0.5px;
+  font-family: 'Space Grotesk', sans-serif;
 }
 
 .navbar-menu {
@@ -130,7 +169,7 @@ body::before {
 
 .navbar-menu-item {
   font-size: 14px;
-  color: #B6BAD1;
+  color: hsl(var(--muted-foreground));
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
@@ -138,7 +177,7 @@ body::before {
 }
 
 .navbar-menu-item:hover {
-  color: #E6E8EE;
+  color: hsl(var(--foreground));
   transform: translateY(-2px);
 }
 
@@ -149,7 +188,7 @@ body::before {
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #5C4DFF, #7B68EE);
+  background: hsl(var(--primary));
   transition: width 0.3s ease;
 }
 
@@ -158,13 +197,13 @@ body::before {
 }
 
 .navbar-menu-item.premium {
-  color: #F4C97A;
+  color: hsl(var(--primary));
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: rgba(244, 201, 122, 0.1);
+  background: hsl(var(--primary) / 0.1);
   border: 2px solid rgba(244, 201, 122, 0.3);
   border-radius: 8px;
   transition: all 0.3s ease;
